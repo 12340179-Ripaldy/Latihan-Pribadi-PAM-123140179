@@ -16,9 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.painterResource
 
+
 import laporkampus.shared.generated.resources.Res
 import laporkampus.shared.generated.resources.compose_multiplatform
-
+import id.ac.itera.laporkampus.ui.SapaanPelapor
+import id.ac.itera.laporkampus.ui.TombolAksi
 @Composable
 @Preview
 fun App() {
@@ -31,6 +33,8 @@ fun App() {
                 .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            SapaanPelapor(nama = "Ripaldy")
+            TombolAksi()
             Button(onClick = { showContent = !showContent }) {
                 Text("Click me!")
             }
