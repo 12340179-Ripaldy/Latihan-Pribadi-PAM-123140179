@@ -1,15 +1,30 @@
 package id.ac.itera.laporkampus
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import id.ac.itera.laporkampus.data.PenyimpananLaporan
+import id.ac.itera.laporkampus.nav.RuteAsisten
+import id.ac.itera.laporkampus.nav.RuteBeranda
+import id.ac.itera.laporkampus.nav.RuteDetail
+import id.ac.itera.laporkampus.nav.RuteForm
+import id.ac.itera.laporkampus.nav.RuteProfil
 import id.ac.itera.laporkampus.ui.FormLaporanScreen
 import id.ac.itera.laporkampus.ui.LayarUtama
 
@@ -17,20 +32,57 @@ import id.ac.itera.laporkampus.ui.LayarUtama
 @Preview
 fun App() {
     MaterialTheme {
-        var tampilForm by remember { mutableStateOf(false) }
+        val nav = rememberNavController()
         val daftar by PenyimpananLaporan.daftar.collectAsState()
 
-        if (tampilForm) {
-            FormLaporanScreen(onKembali = { tampilForm = false })
-        } else {
-            Column {
-                Button(
-                    onClick = { tampilForm = true },
-                    modifier = Modifier.padding(start = 16.dp, top = 12.dp)
-                ) {
-                    Text("+ Buat Laporan")
+        NavHost(
+            navController = nav,
+            startDestination = RuteBeranda,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            composable<RuteBeranda> {
+                Column {
+                    Row(
+                        modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(onClick = { nav.navigate(RuteForm) }) {
+                            Text("+ Buat Laporan")
+                        }
+                        OutlinedButton(onClick = { nav.navigate(RuteDetail(7)) }) {
+                            Text("Uji Detail #7")
+                        }
+                    }
+                    LayarUtama(
+                        semua = daftar,
+                        onPilihLaporan = { id -> nav.navigate(RuteDetail(id)) }
+                    )
                 }
-                LayarUtama(semua = daftar)
+            }
+            composable<RuteDetail> { entry ->
+                val rute = entry.toRoute<RuteDetail>()
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("Detail Laporan #${rute.id}", style = MaterialTheme.typography.headlineSmall)
+                    Button(onClick = { nav.popBackStack() }) {
+                        Text("Kembali")
+                    }
+                }
+            }
+            composable<RuteForm> {
+                FormLaporanScreen(onKembali = { nav.popBackStack() })
+            }
+            composable<RuteAsisten> {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Asisten AI LaporKampus", style = MaterialTheme.typography.headlineSmall)
+                }
+            }
+            composable<RuteProfil> {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Profil Pelapor", style = MaterialTheme.typography.headlineSmall)
+                }
             }
         }
     }

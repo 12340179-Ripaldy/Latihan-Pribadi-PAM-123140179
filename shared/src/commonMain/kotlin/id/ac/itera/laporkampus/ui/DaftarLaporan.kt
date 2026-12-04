@@ -44,7 +44,10 @@ fun buat200Laporan(): List<Laporan> {
 }
 
 @Composable
-fun LayarUtama(semua: List<Laporan>) {
+fun LayarUtama(
+    semua: List<Laporan>,
+    onPilihLaporan: (Int) -> Unit = {}
+) {
     var pakaiLazy by remember { mutableStateOf(true) }
     var infoKlik by remember { mutableStateOf("Ketuk kartu untuk melihat aksi onKlik") }
 
@@ -91,7 +94,10 @@ fun LayarUtama(semua: List<Laporan>) {
                 items(aktifTerbaru, key = { it.id }) { laporan ->
                     KartuLaporan(
                         laporan = laporan,
-                        onKlik = { infoKlik = "Memilih laporan #${laporan.id}: ${laporan.judul}" }
+                        onKlik = {
+                            infoKlik = "Memilih laporan #${laporan.id}: ${laporan.judul}"
+                            onPilihLaporan(laporan.id)
+                        }
                     )
                 }
             }
@@ -105,7 +111,10 @@ fun LayarUtama(semua: List<Laporan>) {
                 aktifTerbaru.forEach { laporan ->
                     KartuLaporan(
                         laporan = laporan,
-                        onKlik = { infoKlik = "Memilih laporan #${laporan.id}: ${laporan.judul}" }
+                        onKlik = {
+                            infoKlik = "Memilih laporan #${laporan.id}: ${laporan.judul}"
+                            onPilihLaporan(laporan.id)
+                        }
                     )
                 }
             }
