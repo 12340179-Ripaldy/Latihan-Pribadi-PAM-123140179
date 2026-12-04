@@ -35,6 +35,7 @@ import id.ac.itera.laporkampus.nav.TAB_UTAMA
 import id.ac.itera.laporkampus.nav.apakahTabUtama
 import id.ac.itera.laporkampus.nav.pindahTab
 import id.ac.itera.laporkampus.ui.FormLaporanScreen
+import id.ac.itera.laporkampus.ui.LayarDetail
 import id.ac.itera.laporkampus.ui.LayarUtama
 
 @Composable
@@ -87,15 +88,10 @@ fun App() {
                 }
                 composable<RuteDetail> { detailEntry ->
                     val rute = detailEntry.toRoute<RuteDetail>()
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text("Detail Laporan #${rute.id}", style = MaterialTheme.typography.headlineSmall)
-                        Button(onClick = { nav.popBackStack() }) {
-                            Text("Kembali")
-                        }
-                    }
+                    LayarDetail(
+                        id = rute.id,
+                        kembali = { nav.popBackStack() },
+                    )
                 }
                 composable<RuteForm> {
                     FormLaporanScreen(
