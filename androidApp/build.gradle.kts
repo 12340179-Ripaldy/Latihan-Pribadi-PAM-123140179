@@ -1,4 +1,11 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
+
+val lokalProperties = Properties().apply {
+    val berkas = rootProject.file("local.properties")
+    if (berkas.exists()) berkas.inputStream().use { load(it) }
+}
+val kunciGemini = lokalProperties.getProperty("GEMINI_API_KEY", "")
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -29,6 +36,7 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "GEMINI_API_KEY", "\"$kunciGemini\"")
     }
     packaging {
         resources {
@@ -50,5 +58,6 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
