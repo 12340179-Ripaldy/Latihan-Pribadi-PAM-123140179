@@ -21,10 +21,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import id.ac.itera.laporkampus.ai.SaranLaporan
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun LayarAsisten(
-    vm: AsistenViewModel,
+    vm: AsistenViewModel = koinViewModel(),
     onPakaiSaran: (SaranLaporan, String) -> Unit = { _, _ -> },
 ) {
     val state by vm.ui.collectAsState()

@@ -17,10 +17,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun DaftarScreen(
-    vm: DaftarViewModel,
+    vm: DaftarViewModel = koinViewModel(),
     bukaDetail: (Int) -> Unit,
     bukaForm: () -> Unit,
 ) {
