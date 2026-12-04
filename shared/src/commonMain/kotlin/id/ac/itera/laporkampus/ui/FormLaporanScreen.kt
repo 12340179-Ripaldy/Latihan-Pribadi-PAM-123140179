@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -19,9 +20,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun FormLaporanScreen(
     vm: FormLaporanViewModel = viewModel { FormLaporanViewModel() },
-    onKembali: () -> Unit = {}
+    onKembali: () -> Unit = {},
+    selesai: () -> Unit = onKembali,
 ) {
     val state by vm.uiState.collectAsState()
+
+    LaunchedEffect(state.pesan) {
+        if (state.pesan == "Laporan terkirim") {
+            selesai()
+        }
+    }
 
     Column(
         modifier = Modifier.padding(16.dp),
@@ -42,7 +50,7 @@ fun FormLaporanScreen(
                 Text("Kembali")
             }
             Button(
-                onClick = { vm.kirim(onSelesai = onKembali) },
+                onClick = { vm.kirim() },
                 enabled = state.bisaKirim,
                 modifier = Modifier.fillMaxWidth()
             ) {
