@@ -1,31 +1,31 @@
 package id.ac.itera.laporkampus
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import id.ac.itera.laporkampus.data.PenyimpananLaporan
+import id.ac.itera.laporkampus.data.LaporanApi
+import id.ac.itera.laporkampus.data.SumberLaporanJaringan
+import id.ac.itera.laporkampus.data.buatClient
 import id.ac.itera.laporkampus.nav.RuteAsisten
 import id.ac.itera.laporkampus.nav.RuteBeranda
 import id.ac.itera.laporkampus.nav.RuteDetail
@@ -34,9 +34,11 @@ import id.ac.itera.laporkampus.nav.RuteProfil
 import id.ac.itera.laporkampus.nav.TAB_UTAMA
 import id.ac.itera.laporkampus.nav.apakahTabUtama
 import id.ac.itera.laporkampus.nav.pindahTab
+import id.ac.itera.laporkampus.ui.DaftarScreen
+import id.ac.itera.laporkampus.ui.DaftarViewModel
 import id.ac.itera.laporkampus.ui.FormLaporanScreen
+import id.ac.itera.laporkampus.ui.FormLaporanViewModel
 import id.ac.itera.laporkampus.ui.LayarDetail
-import id.ac.itera.laporkampus.ui.LayarUtama
 
 @Composable
 @Preview
@@ -44,7 +46,13 @@ fun App() {
     MaterialTheme {
         val nav = rememberNavController()
         val entry by nav.currentBackStackEntryAsState()
-        val daftar by PenyimpananLaporan.daftar.collectAsState()
+        val client = remember { buatClient() }
+        val sumberJaringan = remember(client) { SumberLaporanJaringan(LaporanApi(client)) }
+        DisposableEffect(client) {
+            onDispose { client.close() }
+        }
+        val daftarVm = viewModel { DaftarViewModel(sumberJaringan) }
+        val formVm = viewModel { FormLaporanViewModel(sumberJaringan) }
 
         Scaffold(
             bottomBar = {
@@ -68,23 +76,11 @@ fun App() {
                 modifier = Modifier.fillMaxSize().padding(innerPadding)
             ) {
                 composable<RuteBeranda> {
-                    Column {
-                        Row(
-                            modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Button(onClick = { nav.navigate(RuteForm) }) {
-                                Text("+ Buat Laporan")
-                            }
-                            OutlinedButton(onClick = { nav.navigate(RuteDetail(7)) }) {
-                                Text("Uji Detail #7")
-                            }
-                        }
-                        LayarUtama(
-                            semua = daftar,
-                            onPilihLaporan = { id -> nav.navigate(RuteDetail(id)) }
-                        )
-                    }
+                    DaftarScreen(
+                        vm = daftarVm,
+                        bukaDetail = { id -> nav.navigate(RuteDetail(id)) },
+                        bukaForm = { nav.navigate(RuteForm) },
+                    )
                 }
                 composable<RuteDetail> { detailEntry ->
                     val rute = detailEntry.toRoute<RuteDetail>()
@@ -95,8 +91,12 @@ fun App() {
                 }
                 composable<RuteForm> {
                     FormLaporanScreen(
+                        vm = formVm,
                         onKembali = { nav.popBackStack() },
-                        selesai = { nav.popBackStack() },
+                        selesai = {
+                            daftarVm.muat()
+                            nav.popBackStack()
+                        },
                     )
                 }
                 composable<RuteAsisten> {
