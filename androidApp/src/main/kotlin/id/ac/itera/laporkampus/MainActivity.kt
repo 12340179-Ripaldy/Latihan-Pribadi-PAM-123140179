@@ -15,7 +15,10 @@ class MainActivity : ComponentActivity() {
 
         val driverFactory = DriverFactory(applicationContext)
         setContent {
-            App(driverFactory = driverFactory)
+            App(
+                driverFactory = driverFactory,
+                kunciGemini = BuildConfig.GEMINI_API_KEY,
+            )
         }
     }
 }

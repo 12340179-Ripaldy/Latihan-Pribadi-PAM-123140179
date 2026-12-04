@@ -23,6 +23,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import id.ac.itera.laporkampus.ai.AsistenGemini
+import id.ac.itera.laporkampus.ai.AsistenLaporan
+import id.ac.itera.laporkampus.ai.AsistenPalsu
 import id.ac.itera.laporkampus.data.DriverFactory
 import id.ac.itera.laporkampus.data.LaporanApi
 import id.ac.itera.laporkampus.data.Sumber
@@ -39,15 +42,20 @@ import id.ac.itera.laporkampus.nav.RuteProfil
 import id.ac.itera.laporkampus.nav.TAB_UTAMA
 import id.ac.itera.laporkampus.nav.apakahTabUtama
 import id.ac.itera.laporkampus.nav.pindahTab
+import id.ac.itera.laporkampus.ui.AsistenViewModel
 import id.ac.itera.laporkampus.ui.DaftarScreen
 import id.ac.itera.laporkampus.ui.DaftarViewModel
 import id.ac.itera.laporkampus.ui.FormLaporanScreen
 import id.ac.itera.laporkampus.ui.FormLaporanViewModel
+import id.ac.itera.laporkampus.ui.LayarAsisten
 import id.ac.itera.laporkampus.ui.LayarDetail
 
 @Composable
 @Preview
-fun App(driverFactory: DriverFactory? = null) {
+fun App(
+    driverFactory: DriverFactory? = null,
+    kunciGemini: String = "",
+) {
     MaterialTheme {
         val nav = rememberNavController()
         val entry by nav.currentBackStackEntryAsState()
@@ -58,6 +66,9 @@ fun App(driverFactory: DriverFactory? = null) {
         val sumber: Sumber<Laporan> = remember(api, db) {
             if (db != null) SumberLaporanOffline(api, db) else SumberLaporanJaringan(api)
         }
+        val asisten: AsistenLaporan = remember(client, kunciGemini) {
+            if (kunciGemini.isNotBlank()) AsistenGemini(client, kunciGemini) else AsistenPalsu()
+        }
         DisposableEffect(client, sqlDriver) {
             onDispose {
                 client.close()
@@ -66,6 +77,7 @@ fun App(driverFactory: DriverFactory? = null) {
         }
         val daftarVm = viewModel { DaftarViewModel(sumber) }
         val formVm = viewModel { FormLaporanViewModel(sumber, db?.drafQueries) }
+        val asistenVm = viewModel { AsistenViewModel(asisten) }
 
         Scaffold(
             bottomBar = {
@@ -113,10 +125,17 @@ fun App(driverFactory: DriverFactory? = null) {
                     )
                 }
                 composable<RuteAsisten> {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Asisten AI LaporKampus", style = MaterialTheme.typography.headlineSmall)
-                        Text("Halaman asisten AI untuk pertemuan 9.")
-                    }
+                    LayarAsisten(
+                        vm = asistenVm,
+                        onPakaiSaran = { saran, deskripsiAsli ->
+                            formVm.terapkanSaran(
+                                judulSaran = "[${saran.urgensi}] ${saran.kategori}",
+                                lokasiSaran = saran.gedung,
+                                deskripsiAsli = deskripsiAsli,
+                            )
+                            nav.navigate(RuteForm)
+                        },
+                    )
                 }
                 composable<RuteProfil> {
                     Column(modifier = Modifier.padding(16.dp)) {

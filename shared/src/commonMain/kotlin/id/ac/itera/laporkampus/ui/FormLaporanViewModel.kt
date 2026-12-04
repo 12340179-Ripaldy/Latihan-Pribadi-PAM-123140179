@@ -70,6 +70,17 @@ class FormLaporanViewModel(
         _uiState.update { it.copy(deskripsi = teks, pesan = null) }
     }
 
+    fun terapkanSaran(judulSaran: String, lokasiSaran: String, deskripsiAsli: String) {
+        _uiState.update {
+            it.copy(
+                judul = judulSaran.take(40),
+                lokasi = lokasiSaran,
+                deskripsi = deskripsiAsli,
+                pesan = null,
+            )
+        }
+    }
+
     fun hapusDraf() {
         drafQueries?.hapusDraf()
         _uiState.value = FormLaporanUiState()
