@@ -5,7 +5,8 @@ data class FormLaporanUiState(
     val lokasi: String = "",
     val deskripsi: String = "",
     val sedangMengirim: Boolean = false,
-    val pesan: String? = null
+    val pesan: String? = null,
+    val adaDraf: Boolean = false,
 ) {
     val errorJudul: String?
         get() = if (judul.isNotEmpty() && judul.trim().length < 3) {

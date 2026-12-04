@@ -37,6 +37,20 @@ fun FormLaporanScreen(
     ) {
         Text("Laporan Baru", style = MaterialTheme.typography.headlineSmall)
 
+        if (state.adaDraf) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Draf tersimpan otomatis",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedButton(onClick = vm::hapusDraf) {
+                    Text("Hapus draf")
+                }
+            }
+        }
+
         KolomTeks("Judul", state.judul, vm::ubahJudul)
         state.errorJudul?.let {
             Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)

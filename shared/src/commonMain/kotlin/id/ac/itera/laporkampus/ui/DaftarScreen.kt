@@ -67,10 +67,29 @@ fun DaftarScreen(
             }
 
             is DaftarUiState.Berhasil -> {
-                LayarUtama(
-                    semua = s.laporan,
-                    onPilihLaporan = bukaDetail,
-                )
+                Column(modifier = Modifier.fillMaxSize()) {
+                    s.pesanOffline?.let { pesan ->
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "Mode offline: $pesan Data tersimpan tetap ditampilkan.",
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f),
+                            )
+                            OutlinedButton(onClick = { vm.muat() }) {
+                                Text("Coba lagi")
+                            }
+                        }
+                    }
+                    LayarUtama(
+                        semua = s.laporan,
+                        onPilihLaporan = bukaDetail,
+                    )
+                }
             }
 
             is DaftarUiState.Gagal -> {

@@ -23,9 +23,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import id.ac.itera.laporkampus.data.DriverFactory
 import id.ac.itera.laporkampus.data.LaporanApi
+import id.ac.itera.laporkampus.data.Sumber
 import id.ac.itera.laporkampus.data.SumberLaporanJaringan
+import id.ac.itera.laporkampus.data.SumberLaporanOffline
 import id.ac.itera.laporkampus.data.buatClient
+import id.ac.itera.laporkampus.db.LaporKampusDb
+import id.ac.itera.laporkampus.model.Laporan
 import id.ac.itera.laporkampus.nav.RuteAsisten
 import id.ac.itera.laporkampus.nav.RuteBeranda
 import id.ac.itera.laporkampus.nav.RuteDetail
@@ -42,17 +47,25 @@ import id.ac.itera.laporkampus.ui.LayarDetail
 
 @Composable
 @Preview
-fun App() {
+fun App(driverFactory: DriverFactory? = null) {
     MaterialTheme {
         val nav = rememberNavController()
         val entry by nav.currentBackStackEntryAsState()
         val client = remember { buatClient() }
-        val sumberJaringan = remember(client) { SumberLaporanJaringan(LaporanApi(client)) }
-        DisposableEffect(client) {
-            onDispose { client.close() }
+        val api = remember(client) { LaporanApi(client) }
+        val sqlDriver = remember(driverFactory) { driverFactory?.createDriver() }
+        val db = remember(sqlDriver) { sqlDriver?.let { LaporKampusDb(it) } }
+        val sumber: Sumber<Laporan> = remember(api, db) {
+            if (db != null) SumberLaporanOffline(api, db) else SumberLaporanJaringan(api)
         }
-        val daftarVm = viewModel { DaftarViewModel(sumberJaringan) }
-        val formVm = viewModel { FormLaporanViewModel(sumberJaringan) }
+        DisposableEffect(client, sqlDriver) {
+            onDispose {
+                client.close()
+                sqlDriver?.close()
+            }
+        }
+        val daftarVm = viewModel { DaftarViewModel(sumber) }
+        val formVm = viewModel { FormLaporanViewModel(sumber, db?.drafQueries) }
 
         Scaffold(
             bottomBar = {
